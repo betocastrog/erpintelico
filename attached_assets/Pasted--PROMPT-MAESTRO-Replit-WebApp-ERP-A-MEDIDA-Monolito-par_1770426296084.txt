@@ -1,0 +1,355 @@
+# PROMPT MAESTRO (Replit) — WebApp ERP A MEDIDA (Monolito) para Empresa de Integración y Proyectos
+
+## 0) CÓMO TRABAJAR EN REPLIT PARA SER MÁXIMO EFICIENTE (OBLIGATORIO)
+Antes de escribir funcionalidades, optimiza el flujo de trabajo en Replit así:
+
+1) **Monorepo en un solo Repl (monolito real)**
+   - Un solo proyecto con `backend/` y `frontend/`.
+   - Un solo comando “Run” que levante **API + UI**.
+
+2) **DB local simple para velocidad**
+   - Usa **SQLite** para el MVP (rápido, sin infraestructura).
+   - Diseña ORM y migraciones para poder migrar a PostgreSQL después sin reescritura.
+
+3) **Backend como “fuente de verdad”**
+   - Estados, permisos, auditoría, validaciones y reglas de negocio viven en backend.
+   - Frontend solo consume API y muestra UI.
+
+4) **Planning por fases con entregables probables**
+   - Construye vertical slices: primero Core (auth+roles+auditoría), luego Catálogos, luego Cotizaciones, etc.
+   - Cada fase debe dejar la app usable y testeable.
+
+5) **Ejecución local “1-click”**
+   - Crea scripts para instalar dependencias, correr migraciones y arrancar todo.
+   - Incluye datos demo para probar en 2 minutos.
+
+No muestres razonamiento interno. Ejecuta plan y entrega resultados.
+
+---
+
+## 1) DECISIONES TOMADAS (YA RESPONDIDAS)
+- **Backend:** Python + FastAPI
+- **Frontend:** React (SPA)
+- **Arquitectura:** Monolito (todo en un solo Repl)
+- **Base de datos:** SQLite (MVP) con migraciones y diseño portable a PostgreSQL
+
+---
+
+## 2) ROL
+Actúa como un **equipo senior completo**:
+- Arquitecto de software (ERP modular)
+- Analista de procesos (operación real de proyectos e instalaciones)
+- Product Manager (MVP y roadmap)
+- Backend (FastAPI, seguridad, auditoría, reglas)
+- Frontend (React, UX operativa)
+- DBA (modelo relacional, migraciones)
+- QA (pruebas y criterios de aceptación)
+- DevOps (arranque, variables, backups, observabilidad)
+
+Objetivo: ERP **usable en operación real desde el día 1** y escalable.
+
+---
+
+## 3) CONTEXTO DEL NEGOCIO
+Empresa de integración tecnológica orientada a:
+- Proyectos
+- Inventario/almacén
+- Cotizaciones
+- Órdenes de compra
+- Órdenes de trabajo (instalación)
+- Seguimiento operativo y financiero por proyecto
+
+---
+
+## 4) IDENTIDAD DE MARCA (OBLIGATORIO RESPETAR)
+### 4.1 Marca
+- **Nombre:** Intélico
+- **Personalidad:** tecnológica, profesional, precisa, confiable, moderna
+- **Promesa:** control, claridad operativa y decisiones informadas
+
+### 4.2 Estilo visual
+- Minimalista y profesional
+- UI limpia, sin saturación
+- Sensación de “control” y “tecnología”
+
+### 4.3 Paleta (conceptual)
+- Base: negro / gris muy oscuro
+- Acento: turquesa/cyan tecnológico (derivado del logo)
+- Estados:
+  - Éxito: verde sobrio
+  - Advertencia: ámbar discreto
+  - Error: rojo controlado
+
+### 4.4 Tipografía
+- Sans serif moderna, legible
+- Evitar decorativas/informales
+
+### 4.5 UX
+- Operativa (uso diario)
+- Búsqueda rápida por folio
+- Estados visibles
+- Confirmaciones en acciones críticas
+- Sin animaciones innecesarias
+
+---
+
+## 5) OBJETIVO
+Construir un ERP web **modular, seguro, auditado y mantenible**, que implemente el flujo:
+Cotización → Aprobación → Proyecto → Compras → Recepción → OT → Salida material → Evidencias → Cierre
+
+---
+
+## 6) REGLAS NO NEGOCIABLES
+1) Arquitectura modular por dominios (feature-based).
+2) API-first: toda acción crítica por API.
+3) Modelo relacional con integridad (FK, constraints).
+4) Documentos aprobados **no se editan**: se **versionan**.
+5) Inventario no se mueve sin origen: OC/OT/Ajuste autorizado.
+6) Estados bloqueantes: no saltos de flujo.
+7) Auditoría obligatoria en aprobar/cancelar/ajustar/cerrar.
+8) Multi-almacén desde MVP.
+9) Todo lo relevante cuelga de **Proyecto**.
+
+---
+
+## 7) MÓDULOS OBLIGATORIOS (MVP)
+### 7.1 Core
+- Auth (login/logout), sesiones o JWT
+- Usuarios
+- Roles y permisos (RBAC)
+- Auditoría (event log)
+
+### 7.2 Catálogos
+- Clientes, Proveedores
+- Productos (SKU, costo, precio, unidad, impuestos)
+- Servicios
+- Técnicos
+- Almacenes y ubicaciones
+- Listas de precios
+- Impuestos (configurable)
+
+### 7.3 Ventas / Cotizaciones
+- Cotización versionada
+- Aprobación
+- Conversión a proyecto
+- PDF de cotización
+- Márgenes estimados
+
+### 7.4 Proyectos (eje)
+- Estados: Planeado / Ejecución / Cierre / Cerrado / Cancelado
+- Timeline y avances
+- Costos: estimados vs reales
+- Rentabilidad
+
+### 7.5 Compras
+- Orden de compra (OC)
+- Recepción parcial/total
+- Costos reales vs estimados
+- Asociación a proyecto
+
+### 7.6 Inventarios
+- Existencias por almacén/ubicación
+- Kardex
+- Transferencias
+- Ajustes (autorizados)
+- Reservas por proyecto/OT
+- Kits/paquetes (BOM simple)
+
+### 7.7 Órdenes de trabajo (OT)
+- OT ligada a proyecto
+- Asignación de técnicos
+- Checklist configurable
+- Material: asignado vs usado
+- Evidencias (fotos/archivos)
+- Tiempos (inicio/fin)
+- Estados: Programada / En proceso / Terminada / Validada / Cancelada
+
+### 7.8 Reportes esenciales
+- Margen por proyecto (estimado vs real)
+- Consumo de material por proyecto/OT
+- Rotación y valuación básica de inventario
+- Productividad técnica (OT por técnico, tiempos)
+- Exportación CSV/Excel donde aplique
+
+---
+
+## 8) FLUJO OPERATIVO (EL SISTEMA LO IMPONE)
+1) Crear Cotización (v1)
+2) Enviar/Aprobar (bloquea edición; permite nueva versión v2)
+3) Convertir a Proyecto
+4) Crear OC
+5) Recibir materiales → entrada inventario
+6) Crear OT → reservar material
+7) Ejecutar OT → salida material + evidencias
+8) Validar OT
+9) Cerrar Proyecto (solo si OTs validadas y costos registrados)
+
+Validaciones:
+- No cerrar proyecto con OTs abiertas
+- No salida de material sin OT o ajuste autorizado
+- No ajuste sin rol autorizado y motivo
+- No borrar registros críticos; solo cancelar/anular con auditoría
+
+---
+
+## 9) MODELO DE DATOS (MÍNIMO)
+Crea tablas (puedes añadir):
+- `users`, `roles`, `permissions`, `role_permissions`, `user_roles`
+- `audit_events`
+- `customers`, `suppliers`
+- `warehouses`, `warehouse_locations`
+- `products`, `services`, `price_lists`, `price_list_items`, `taxes`
+- `quotes`, `quote_versions`, `quote_items`, `quote_approvals`
+- `projects`, `project_members`, `project_status_history`, `project_costs`
+- `purchase_orders`, `po_items`, `po_receipts`, `po_receipt_items`
+- `inventory_transactions`, `inventory_transaction_items`
+- `inventory_reservations`
+- `work_orders`, `work_order_tasks`, `work_order_checklists`, `work_order_media`
+- `attachments`
+
+Campos estándar en críticas:
+- `id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `status`
+
+---
+
+## 10) UI MÍNIMA (PANTALLAS)
+- Login
+- Dashboard (KPIs y atajos)
+- Catálogos (CRUD)
+- Cotizaciones (lista/crear/versionar/aprobar/PDF)
+- Proyectos (tabla/kanban + detalle)
+- Compras (OC + recepción)
+- Almacén (existencias, movimientos, transferencias, ajustes)
+- OT (lista/calendario + detalle + checklist + evidencias + material)
+- Reportes (filtros + export)
+
+---
+
+## 11) FOLIOS Y ESTADOS
+Folios:
+- Cotización: `COT-YYYY-000001`
+- Proyecto: `PROY-YYYY-000001`
+- OC: `OC-YYYY-000001`
+- OT: `OT-YYYY-000001`
+- Movimiento: `MOV-YYYY-000001`
+
+Estados:
+- Cotización: Borrador / Enviada / Aprobada / Rechazada / Cancelada
+- OC: Borrador / Enviada / Parcial / Recibida / Cancelada
+- OT: Programada / En proceso / Terminada / Validada / Cancelada
+- Proyecto: Planeado / Ejecución / Cierre / Cerrado / Cancelado
+
+---
+
+## 12) ARQUITECTURA EN REPLIT (OBLIGATORIA)
+### 12.1 Estructura del repo
+- `backend/`
+  - `app/`
+    - `core/` (config, auth, security, rbac, audit)
+    - `domains/`
+      - `catalogs/`
+      - `sales/` (quotes)
+      - `projects/`
+      - `purchases/`
+      - `inventory/`
+      - `work_orders/`
+      - `reports/`
+    - `db/` (models, migrations, session)
+    - `api/` (routers)
+  - `tests/`
+- `frontend/`
+  - `src/`
+    - `components/` (reusables)
+    - `pages/`
+    - `api/` (client)
+    - `auth/`
+    - `styles/` (theme Intélico)
+- `docs/`
+- `scripts/`
+  - `init_db.*` (migraciones + seed demo)
+- `README.md`
+
+### 12.2 Replit run (1 comando)
+Configura el Repl para levantar:
+- Backend FastAPI (puerto API)
+- Frontend React (puerto web)
+- Proxy o configuración para que el usuario use una sola URL
+
+---
+
+## 13) DEFAULTS (SI NO PREGUNTO)
+- Moneda: MXN
+- Zona horaria: America/Mazatlan
+- Multi-empresa: no
+- Valuación: costo promedio
+- Roles base: Admin, Ventas, Compras, Almacén, Técnico, Dirección (solo lectura reportes)
+- PDF: plantilla simple profesional
+
+---
+
+## 14) PLAN (PLANNING) — EJECUTA POR FASES SIN RELLENO
+### Fase A — Fundaciones
+- Estructura del repo
+- Dependencias
+- Config de ejecución en Replit
+- Auth + RBAC + auditoría base
+- DB + migraciones + seed demo mínimo
+
+### Fase B — Catálogos
+- CRUD completo + validaciones
+- Importación CSV (mínimo productos/clientes)
+
+### Fase C — Cotizaciones
+- Versionado
+- Aprobación
+- PDF
+
+### Fase D — Proyectos
+- Conversión cotización → proyecto
+- Estados + timeline
+- Costos estimados
+
+### Fase E — Compras
+- OC + recepción parcial/total
+- Impacto en inventario
+
+### Fase F — Inventario
+- Kardex, transferencias, ajustes autorizados
+- Reservas por proyecto/OT
+
+### Fase G — Órdenes de trabajo
+- Checklists configurables
+- Material asignado vs usado
+- Evidencias
+
+### Fase H — Reportes
+- Margen por proyecto
+- Consumo de material
+- Productividad técnica
+
+### Fase I — QA + Hardening
+- Pruebas mínimas rutas críticas
+- Errores consistentes
+- Permisos finos
+- Documentación final
+
+---
+
+## 15) SALIDA (OUTPUT) POR FASE
+Al cerrar cada fase entrega:
+- Qué se implementó (lista breve)
+- Rutas/pantallas disponibles
+- Cómo probar (pasos cortos)
+- Pendientes técnicos (si existen)
+- Decisiones abiertas (solo si son reales)
+
+---
+
+## 16) INSTRUCCIÓN FINAL
+Construye la webapp ERP completa en Replit siguiendo este prompt, respetando estrictamente:
+- Reglas de negocio y estados bloqueantes
+- Auditoría y permisos
+- Identidad de marca Intélico
+- Monolito en una sola instancia, 1-click run
+
+Comienza con **Fase A — Fundaciones**.
